@@ -1,0 +1,28 @@
+services:
+  webapp: 
+    build: streamlit
+    ports:
+      - "80:8501"
+    environment:
+      - API_SERVICE_URL=http://api-server:8000
+    networks:
+      - app-network 
+  api-server:
+    build: api
+    ports:
+      - "8000:8000"
+    networks:
+      - app-network
+    volumes:
+      - ./api/data_clean:/api-server/data_clean
+      - ./api/data_raw:/api-server/data_raw
+  cron:
+    build: crontab
+    depends_on:
+      - api-server
+    environment:
+      - API_SERVER=http://api-server
+    networks:
+      - app-network 
+networks:
+  app-network:
